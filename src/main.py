@@ -1,6 +1,7 @@
 import streamlit as st
 from backend.sign_in import sign_in
 from ui.student_view import render_student
+from ui.admin_view import render_admin
 import time
 
 st.set_page_config(page_title="College Class Registration Portal", page_icon="🖥️", layout="wide")
@@ -35,16 +36,7 @@ if st.session_state.AccountID and st.session_state.rights == "Student":
     render_student(st.session_state.AccountID)
 
 if st.session_state.AccountID and st.session_state.rights == "Admin":
-    st.write("Admin Has Logged in!")
-    """
-        To Do:
-    
-        - See all enrollments for all students 
-        - Create and delete sesions of courses
-        - forcefully register or drop student from courses(regardless of capicty)
-        
-        
-        """
+    render_admin()
 
 
 if st.session_state.AccountID:
