@@ -1,90 +1,69 @@
-from mysql.connector import connect
-from dotenv import load_dotenv
-import os
-from argon2 import PasswordHasher
-load_dotenv()
+"""Builds the School database from scratch.
 
+Runs two SQL scripts in order:
+  1. create_schema.sql   - drops/creates the database and all 6 tables with constraints
+  2. initialize_data.sql - inserts the sample data (15+ rows per table)
+
+Run from the project root:  python sql-set-up/set_up.py
+WARNING: this deletes and rebuilds the School database, so all current data is reset.
+"""
+import os
+import sys
+
+from dotenv import load_dotenv
+from mysql.connector import connect, Error
+
+load_dotenv()
 
 USER = os.getenv("MYSQL_USER")
 PASSWORD = os.getenv("MYSQL_PASSWORD")
-IP = os.getenv("MYSQL_IP") # Default should be Localhost.
+IP = os.getenv("MYSQL_IP")  # Default should be localhost.
 DATABASE = os.getenv("MYSQL_DATABASE")
-PORT = int(os.getenv("MYSQL_PORT"))
+PORT = int(os.getenv("MYSQL_PORT") or 3306)
+
+# Paths are built from this file's folder, so the script works from any working directory.
+SQL_DIR = os.path.dirname(os.path.abspath(__file__))
+SCRIPTS = ["create_schema.sql", "initialize_data.sql"]
 
 
 def read_sql_file(path):
     """Read a .sql file and return its statements, skipping '--' comment lines."""
     with open(path, "r", encoding="utf-8") as file:
         lines = [line for line in file if not line.strip().startswith("--")]
-    queries = "".join(lines).split(';')
-    cleaned = []
-    for query in queries:
-        query = " ".join(query.split())  # collapse newlines/tabs/extra spaces
-        if query:
-            cleaned.append(query)
-    return cleaned
+    statements = []
+    for statement in "".join(lines).split(";"):
+        statement = " ".join(statement.split())  # collapse newlines, tabs and extra spaces
+        if statement:
+            statements.append(statement)
+    return statements
 
 
-# Step 1: create the database and tables
-conn = connect(host=IP, user=USER, password=PASSWORD, port=PORT)
-cursor = conn.cursor()
+def main():
+    if not USER or not IP:
+        sys.exit("Missing settings: copy .envcopy to .env and fill in MYSQL_IP, MYSQL_USER and MYSQL_PASSWORD.")
 
-for query in read_sql_file("sql-set-up/intalize.sql"):
-    print(query)
-    cursor.execute(query)
-    conn.commit()
+    # Connect without a database first, because create_schema.sql creates it.
+    try:
+        conn = connect(host=IP, user=USER, password=PASSWORD, port=PORT)
+    except Error as err:
+        sys.exit(f"Could not connect to MySQL at {IP}:{PORT} ({err.msg}). "
+                 "Check that MySQL is running and the login in .env is correct.")
 
-cursor.close()
-conn.close()
+    try:
+        with conn.cursor() as cursor:
+            for script in SCRIPTS:
+                print(f"Running {script} ...")
+                for statement in read_sql_file(os.path.join(SQL_DIR, script)):
+                    cursor.execute(statement)
+                conn.commit()
+    except Error as err:
+        conn.rollback()
+        sys.exit(f"Setup failed while running {script}: {err.msg}")
+    finally:
+        conn.close()
 
-conn = connect(host=IP, user=USER, password=PASSWORD, database=DATABASE, port=PORT)
-cursor = conn.cursor()
-
-# Step 2: Account Creation Script
-hasher = PasswordHasher()
-students = {
-    "emma.johnson@school.edu": "Maple#2041",
-    "liam.smith@school.edu": "River$5532",
-    "olivia.garcia@school.edu": "Sunset!7718",
-    "noah.martinez@school.edu": "Falcon&3094",
-    "ava.brown@school.edu": "Cedar%6627",
-    "ethan.davis@school.edu": "Harbor@1859",
-    "sophia.lopez@school.edu": "Tulip*4476",
-    "mason.wilson@school.edu": "Granite#9203",
-    "isabella.clark@school.edu": "Meadow$8365",
-    "lucas.young@school.edu": "Comet!5981",
-    'justin.young@school.edu': 'somethinghere',
-    'preston.smit@school.edu': 'somethingelsehereinstead',
-    'harper.lee@school.edu': 'Willow#3317',
-    'jacob.nguyen@school.edu': 'Canyon$7740',
-    'mia.patel@school.edu': 'Lotus!2259'
-
-}  # Fake accounts (15 students so every table has at least 15 rows)
-
-def create_account(email, password, role='Student'):
-    password_hash = hasher.hash(password)
-    statement = "INSERT INTO Accounts (Email, PasswordHash, Role) VALUES (%s, %s, %s)"
-
-    with conn.cursor() as cursor:
-        cursor.execute(statement, (email, password_hash, role))
-        conn.commit()
+    print(f"Database '{DATABASE}' set up complete.")
 
 
-for email in students:
-   create_account(email, students[email])
-
-
-admins = {'vakeesan.moorthy@school.edu': "VMpass", 'esha.hooda@school.edu': "EHpass", 'tahereh.arabghalizi@school.edu': 'TApass'}
-
-for admin in admins:
-    create_account(admin, admins[admin], "Admin")
-
-# Step 3: sample data for Students, Professors, Courses, Sections, Enrollments
-for query in read_sql_file("sql-set-up/add_values.sql"):
-    print(query)
-    cursor.execute(query)
-    conn.commit()
-
-cursor.close()
-conn.close()
-print("Database set up complete.")
+if __name__ == "__main__":
+    main()
