@@ -1,4 +1,8 @@
--- Rebuilds the School database from scratch (safe to re-run set_up.py)
+-- create_schema.sql
+-- Creates the School database: 6 tables with primary keys, foreign keys,
+-- UNIQUE, NOT NULL and CHECK constraints. All tables are in BCNF
+-- (see docs/schema_and_bcnf.md).
+-- WARNING: drops and rebuilds the School database, so re-running it resets all data.
 DROP DATABASE IF EXISTS School;
 CREATE DATABASE School;
 USE School;

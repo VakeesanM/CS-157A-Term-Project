@@ -1,8 +1,34 @@
--- Sample data: at least 15 rows in every table.
--- Accounts are created (with hashed passwords) by set_up.py before this file runs,
--- so Students look up their AccountID by email instead of hard-coding IDs.
+-- initialize_data.sql
+-- Fills every table with sample data (at least 15 rows per table, no NULL values).
+-- Run after create_schema.sql (sql-set-up/set_up.py runs both in order).
+--
+-- Accounts: passwords are stored as argon2 hashes, never as plain text.
+-- The plain-text test passwords are listed in readme.md under "Fake Accounts".
 -- Current registration term is Spring 2027; Fall 2026 sections are past terms.
 
+USE School;
+
+INSERT INTO Accounts (Email, PasswordHash, Role) VALUES
+('emma.johnson@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$xR/YOWaBLAp1JLJmykPdXg$hEAlEjT+Fig+kjV7M/8rtVqyQuT3it2k60u8UO0MiG8', 'Student'),
+('liam.smith@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$hTUCG4zoIKfvR1xxMYbi7A$jTuNevm9bGQSwBShS0/pJimXCR7FGJRbBT84cIjk6D4', 'Student'),
+('olivia.garcia@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$EXgGLH8EwfTfsQgRflnfqQ$W5aUw/u/fA52q3QtgtQaQH/VDV2mMZVRDT2uv42c6Vg', 'Student'),
+('noah.martinez@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$8uLrKLoGjFgz9BK+VERARg$mcCOib50+Q8McOYaA48kzIWYmWIyNa6gW9+8H5Who0Y', 'Student'),
+('ava.brown@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$GgT0Qu2/yHLqoBYVWdm7Jw$qm6qB4HzBAQmdqo/JpTWm0SPty7z1WYvu9BSNpO63tg', 'Student'),
+('ethan.davis@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$yv8oyNkzJemqVzn5oBrY9A$AsMb+2ptVzvmAssK08Vn2bUm2Th/wVt9Eqkn4FWD/ag', 'Student'),
+('sophia.lopez@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$HQ+LrWqa5TyFvqOJGilqqg$Lfk8c2zFUEKICvWvW3PO2HME1EtZyV3VQcZLJpo3LSw', 'Student'),
+('mason.wilson@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$KzbCW+SgwGPhlnwBoAxKow$sKnaXSyTR76gfpS5jINB+wvPmhkvxanuuKPPWSCs9CQ', 'Student'),
+('isabella.clark@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$gUrd//8OaDnE6if8YX52sA$7ysbJEjc5b9sYTkSMInrBI69Zotgz1YSqvGTtFZewo8', 'Student'),
+('lucas.young@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$S9O57pvQ70tGWoEZIhp7NA$BcWcAb83jcJXuUT07jZkhl0MajFM02zNImoa1n11RMQ', 'Student'),
+('justin.young@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$Ea68xVNEk8+kV/YvVdKPrg$MIf86AHpjdQD+elUWyYDutEeImPdeVL4YuHQ+PCCELU', 'Student'),
+('preston.smit@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$o8oCFwj955b7YjDWG6j2+Q$Lyj8hjbEEsz45CdW6U3pCy+bSYL/ZPRGGW9E3hxidE0', 'Student'),
+('harper.lee@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$62NfmDGMo4+y9rszplwj5Q$xyo748tmMiU0B44/3xya2kWWCYy0l1+M+sCff/gsFAI', 'Student'),
+('jacob.nguyen@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$CoE0A6oKVX9bgdNimFpWYw$DQfryk2csC6mj7u93F7FrvVI5rrAHE0hNtqH/95Tct0', 'Student'),
+('mia.patel@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$qEyAs7cs8DTZ/Z89Vgxq+w$Px8VFOUAXtXYWHKbupnxz9CpRPnYApbylwBTRT0kgcI', 'Student'),
+('vakeesan.moorthy@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$xRKMGUBOEwkfnJcYcZwxug$3bo6fFEaVknTuQp3yB6UjkcnxmA4HY1RcjlV3l8S5Eo', 'Admin'),
+('esha.hooda@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$Y4b2QQAYELg6O7nNREm1pQ$awQw6KuBrFAcI2+KTyK+rHQ/H7seh5xihVjTM3K9If0', 'Admin'),
+('tahereh.arabghalizi@school.edu', '$argon2id$v=19$m=65536,t=3,p=4$KKkINP0UabIXCUOuVBKBvQ$r6u6BJESUH3kSoO9utxzhurx3ktC8K4UxYe2EJBmFY8', 'Admin');
+
+-- Students look up their AccountID by email instead of hard-coding IDs.
 INSERT INTO Students (AccountID, FullName, Major)
 SELECT AccountID, 'Emma Johnson', 'Computer Science' FROM Accounts WHERE Email = 'emma.johnson@school.edu';
 INSERT INTO Students (AccountID, FullName, Major)
