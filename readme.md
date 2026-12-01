@@ -3,6 +3,26 @@
 This is term project for SJSU's CS 157A(Intro to Database Management Courses) done by Esha Hooda & Vakeesan Moorthy.
 
 
+## Features
+
+**Students:** log in, search sections by course code/title, professor and days (with live seats left), register, drop current-term classes, view the current schedule, and view academic history with GPA.
+
+**Admins:** add, edit and delete courses (delete only when unreferenced); create, edit and delete sections; add professors; add students (creates the login account and student record in one transaction); view all enrollments; force-enroll or drop students regardless of capacity; post final grades.
+
+**Registration rules:**
+- Duplicate enrollment is rejected by `UNIQUE(StudentID, SectionID)`.
+- Full sections are rejected by a transaction-based capacity check (`SELECT ... FOR UPDATE`).
+- Students can't take two sections of the same course or two classes at overlapping times.
+- Dropping sets Status to `DROPPED` instead of deleting the row.
+
+## Architecture (3-tier)
+- **Presentation:** Streamlit (`src/main.py`, `src/ui/`)
+- **Application logic:** Python functions (`src/backend/student.py`, `src/backend/admin.py`, `src/backend/sign_in.py`)
+- **Data:** MySQL, accessed with `mysql-connector-python` and parameterized SQL (no ORM)
+
+The current registration term is set in `src/backend/settings.py` (Spring 2027).
+The ER diagram, schema, functional dependencies and BCNF check are in `docs/schema_and_bcnf.md` (diagram: `docs/er_diagram.png`).
+
 ## How to Run
 
 ```bash
@@ -12,6 +32,13 @@ cp .envcopy .env
 del .envcopy
 python sql-set-up/set_up.py
 streamlit run src/main.py
+```
+On Mac/Linux use `rm .envcopy` instead of `del .envcopy`. Re-running `set_up.py` rebuilds the database from scratch.
+
+## Tests
+Run these right after a fresh `set_up.py`, because the tests change data:
+```bash
+python tests/test_backend.py
 ```
 ## Fake Accounts
 If you would like to try out our applicaiton, you can login into it with anyone of these fake accounts.
