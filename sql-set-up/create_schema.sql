@@ -32,10 +32,12 @@ CREATE TABLE Professors (
 
 CREATE TABLE Courses (
     CourseID INT AUTO_INCREMENT PRIMARY KEY,
-    CourseCode VARCHAR(20) NOT NULL UNIQUE,
+    CourseCode VARCHAR(20) NOT NULL,
     CourseTitle VARCHAR(255) NOT NULL,
     Units INT NOT NULL,
-    CHECK (Units > 0)
+    CONSTRAINT valid_unit CHECK (Units > 0),
+    CONSTRAINT uq_course_code UNIQUE (CourseCode)
+
 );
 
 CREATE TABLE Sections (
