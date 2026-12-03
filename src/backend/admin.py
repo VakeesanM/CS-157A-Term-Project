@@ -74,6 +74,8 @@ def list_courses():
 
 
 def add_course(code, title, units):
+    if units == 0:
+        return False,  "Units must be greater than zero."
     return _write("INSERT INTO Courses (CourseCode, CourseTitle, Units) VALUES (%s, %s, %s)",
                   (code.strip(), title.strip(), units), f"Added course {code.strip()}.")
 
@@ -160,7 +162,36 @@ def add_student(email, password, full_name, major):
     finally:
         conn.close()
 
+def remove_student(email):
+    """Delete the student row and the login account together (one transaction)."""
+    email = email.strip().lower()
+    conn = create_connection()
+    try:
+        conn.start_transaction()
+        with conn.cursor() as cursor:
+            
+            cursor.execute("SELECT AccountID FROM Accounts WHERE Email = %s AND Role = 'Student'",
+                           (email,))
+            row = cursor.fetchone()
+            if row is None:
+                conn.rollback()
+                return False, "No student account found with that email."
+            account_id = row[0]
 
+            cursor.execute("DELETE FROM Students WHERE AccountID = %s", (account_id,))
+            cursor.execute("DELETE FROM Accounts WHERE AccountID = %s", (account_id,))
+        conn.commit()
+        return True, f"Removed student {email}."
+    except IntegrityError as err:
+        conn.rollback()
+        if err.errno == 1451:  
+            return False, "Cannot remove this student because they have related records (e.g. enrollments)."
+        return False, _integrity_message(err)
+    except Error as err:
+        conn.rollback()
+        return False, _error_message(err)
+    finally:
+        conn.close()
 # ---------- sections ----------
 
 def list_sections(term=None, year=None):
