@@ -2,3 +2,6 @@
 venv
 __pycache__/
 *.pyc
+test.txt
+src/backend/__pycache__
+src/backend/__pycache__

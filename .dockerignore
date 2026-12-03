@@ -1,0 +1,8 @@
+docs
+report
+sql-set-up
+tests
+venv
+.env
+.envcopy
+readme.md
