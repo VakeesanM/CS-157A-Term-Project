@@ -1,18 +1,12 @@
-"""Backend checks against the sample data.
-
-Run from the project root right after a fresh setup (it changes data):
-    python sql-set-up/set_up.py
-    python -m unittest tests/test_backend.py -v
-"""
+"""Run this after you run sql-set-up/set_up.py"""
 import os
 import sys
-import threading
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "src"))
 
-from backend import admin, student  # noqa: E402
-from backend.sign_in import sign_in  # noqa: E402
+from backend import admin, student 
+from backend.sign_in import sign_in  
 
 
 class LoginTests(unittest.TestCase):
@@ -41,10 +35,7 @@ class SearchTests(unittest.TestCase):
 
 
 class EnrollmentTests(unittest.TestCase):
-    """Student 4 = Noah, enrolled in section 7 (CS 147 TR 9:00).
 
-    Tests 01-05 are rejections (no state change); 06+ form an ordered chain.
-    """
     student.enroll(4, 14)[0]
     def test_can_enroll_false_when_full(self):
         self.assertIs(student.can_enroll(12), False)
@@ -68,12 +59,12 @@ class EnrollmentTests(unittest.TestCase):
 
     def test_drop_sets_dropped(self):
         test = student.drop(4, 14)
-        print(test)
+        #print(test)
         self.assertIs(test[0], True)
 
     def test_history_keeps_the_record(self):
         dropped = admin.all_enrollments(status="DROPPED")
-        print(dropped)
+        #print(dropped)
         self.assertTrue(any(r["SectionID"] == 14 for r in dropped if "SectionID" in r))
 
     def test_re_enroll_after_drop(self):
@@ -121,12 +112,12 @@ class AdminTests(unittest.TestCase):
     def test_force_enroll_ignores_capacity(self):
         admin.force_drop(5,12)
         test = admin.force_enroll(5, 12)
-        print(test)
+        #print(test)
         self.assertTrue(test[0])
 
     def test_student_info_hides_password_hash(self):
         self.assertNotIn("PasswordHash", admin.get_student_info(1))
 
 
-if __name__ == "__main__":
+if __name__== "__main__":
     unittest.main()
