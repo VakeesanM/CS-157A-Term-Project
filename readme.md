@@ -2,6 +2,8 @@
 
 SJSU CS 157A (Introduction to Database Management Systems) term project by Esha Hooda and Vakeesan Moorthy.
 
+Link to Live Website: [Click Here](https://student-latest-g1x8.onrender.com/)
+
 ## Project Overview
 
 A three-tier web app for course registration. Students log in to search sections, register, drop classes, and view their schedule and academic history. Admins manage courses, sections, professors, students and enrollments. The MySQL database enforces the rules itself: no duplicate enrollments, no overbooked sections, and six tables normalized to BCNF.
